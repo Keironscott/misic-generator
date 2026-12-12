@@ -1008,10 +1008,10 @@ function sumi(now){
  const gl=SU.gl,dt=Math.min(1/30,(now-(suLast||now))/1000)||1/60;suLast=now;
  const bu=build&&!dropPending?Math.min(1,(now-build.t0)/6000):0,red=bu+(fxActive.throw?.4:0);
  // the music paints
- if(playing&&beatN!==suBeat){suBeat=beatN;const x=.15+Math.random()*.7,y=.2+Math.random()*.6,k=.12+E.b*.25;
-  suSplat(x,y,0,0,[k,red*k*1.4,k*.35],.02+E.b*.03);suRing(x,y,.02+E.b*.02,150+E.b*350,[k*.1,0,k*.08])}
- if(playing&&chordIdx!==suChord){suChord=chordIdx;for(let i=0;i<4;i++)suSplat(.2+Math.random()*.6,.25+Math.random()*.5,(Math.random()-.5)*120,(Math.random()-.5)*120,[.01,0,.07],.3)}
- if(playing&&Math.random()<E.h*.5){const x=.1+Math.random()*.8,y=.15+Math.random()*.7,a=Math.random()*6.28;suSplat(x,y,Math.cos(a)*300,Math.sin(a)*300,[.04,0,.02],.006)}
+ if(playing&&beatN!==suBeat){suBeat=beatN;const x=.15+Math.random()*.7,y=.2+Math.random()*.6,k=.3+E.b*.55;
+  suSplat(x,y,0,0,[k,red*k*1.4,k*.3],.025+E.b*.045);suRing(x,y,.025+E.b*.03,200+E.b*450,[k*.25,0,k*.12])}
+ if(playing&&chordIdx!==suChord){suChord=chordIdx;for(let i=0;i<4;i++)suSplat(.2+Math.random()*.6,.25+Math.random()*.5,(Math.random()-.5)*120,(Math.random()-.5)*120,[.03,0,.12],.3)}
+ if(playing&&Math.random()<E.h*.5){const x=.1+Math.random()*.8,y=.15+Math.random()*.7,a=Math.random()*6.28;suSplat(x,y,Math.cos(a)*300,Math.sin(a)*300,[.12,0,.04],.007)}
  if(dropFlash>suDrop&&now-dropFlash<200){suDrop=dropFlash;suEnso={t:0,a0:-Math.PI*.55+(Math.random()-.5)*.4}}
  if(suEnso){const D=2.6,t0=suEnso.t;suEnso.t+=dt;const t1=Math.min(suEnso.t,D),ar=SU.W/SU.H,rad=.28,rx=rad/(ar>1?ar:1),ry=rad*(ar>1?1:ar);
   for(let i=0;i<4;i++){const u=(t0+(t1-t0)*i/4)/D,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,a=suEnso.a0+e*Math.PI*2*.93,load=(u<.06?u/.06:1)*(1-u*.55)*(u>.7&&Math.random()<(u-.7)*2.4?0:1);
@@ -1019,7 +1019,7 @@ function sumi(now){
   if(suEnso.t>=D)suEnso=null}
  if(pad.on){const x=pad.tx,y=pad.ty;if(suPad){const dx=x-suPad[0],dy=y-suPad[1];if(Math.hypot(dx,dy)>.002)suSplat(x,y,dx*5000,dy*5000,[.07,0,.03],.04)}suPad=[x,y]}else suPad=null;
  // simulate
- const curl=3+18*E.m+40*bu+(fxActive.stutter?30:0),vDiss=.5+(bdOn?1.5:0),dDiss=.09+(fxActive.lowcut?.6:0)+(playing?0:.02),bleed=bdOn?.3:.12;
+ const curl=3+18*E.m+40*bu+(fxActive.stutter?30:0),vDiss=.5+(bdOn?1.5:0),dDiss=.06+(fxActive.lowcut?.6:0)+(playing?0:.02),bleed=bdOn?.3:.12;
  gl.disable(gl.BLEND);const V=SU.vel,D2=SU.dye,PRE=SU.pre;
  let u=SU.use('curl',V.tx);gl.uniform1i(u.uV,V.r.bind(0));SU.blit(SU.crl);
  u=SU.use('vort',V.tx);gl.uniform1i(u.uV,V.r.bind(0));gl.uniform1i(u.uC,SU.crl.bind(1));gl.uniform1f(u.curl,curl);gl.uniform1f(u.dt,dt);SU.blit(V.w);V.swap();
