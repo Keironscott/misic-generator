@@ -44,7 +44,7 @@ header p{margin:0;color:var(--dim);font-size:14px}
 .go[hidden]{display:none}
 .screen{touch-action:none;cursor:crosshair}
 .screen{position:sticky;top:6px;z-index:5}
-@media(max-width:700px){.screen{height:clamp(190px,32vh,320px)}}
+@media(max-width:700px){.screen{height:clamp(190px,32vh,320px);position:relative;top:auto}}
 body.zen .screen{position:fixed}
 .hint{position:absolute;bottom:10px;left:14px;right:14px;text-align:center;color:var(--ph);opacity:.6;font-size:13px;pointer-events:none;z-index:2;font-family:"Chakra Petch",sans-serif}
 .exit{display:none}
@@ -64,7 +64,7 @@ body.zen{overflow:hidden}
 
 <style>
 .pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,46%),1fr));gap:8px;margin:14px 0 0}
-.pads button{min-height:58px;font-size:16px;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1.15}
+.pads button{min-height:58px;font-size:16px;border-radius:12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;line-height:1.15}
 .pads small{display:block;font-size:12px;font-weight:500;opacity:.7}
 .pads .hold{background:#3a2a20;border-color:#5a3a26}
 .pads .hold.live{background:var(--or);border-color:var(--or);color:#1c120a;box-shadow:0 0 22px rgba(255,106,26,.5)}
@@ -107,10 +107,10 @@ body.zen{overflow:hidden}
 .lab{font-size:13px;color:var(--dim);font-weight:500}
 #play{min-width:96px;background:var(--or);border-color:var(--or);color:#1c120a;font-size:17px}
 #play.live{background:var(--re);border-color:var(--re);color:#fff}
-#build{background:var(--ye);border-color:var(--ye);color:#1c120a;touch-action:none;user-select:none;-webkit-user-select:none;min-width:140px}
+#build{background:var(--ye);border-color:var(--ye);color:#1c120a;touch-action:pan-y;user-select:none;-webkit-user-select:none;min-width:140px}
 #build.live{background:#fff4e0;border-color:#fff4e0;box-shadow:0 0 24px rgba(242,182,46,.6)}
 .warps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-.warp{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;background:#1b1916;border:1px solid var(--edge);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;min-height:96px;font:600 17px "Chakra Petch",sans-serif}
+.warp{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;background:#1b1916;border:1px solid var(--edge);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;min-height:96px;font:600 17px "Chakra Petch",sans-serif}
 .warp small{display:block;font-size:12px;font-weight:500;color:var(--dim)}
 .warp.on{border-color:var(--or);box-shadow:0 0 18px rgba(255,106,26,.4)}
 .disc{flex:none;width:64px;height:64px;border-radius:50%;background:repeating-radial-gradient(#101010 0 2px,#262422 2px 4px);position:relative;box-shadow:0 4px 12px rgba(0,0,0,.6)}
@@ -152,8 +152,8 @@ select{font:600 16px "Chakra Petch",sans-serif;min-height:44px;border-radius:10p
 
 <style>
 .knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px;margin:16px 0;padding:14px 8px;background:#2a2722;border-radius:14px}
-.knob{display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;border-radius:10px;padding:4px}
-.dial{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a453d,#1b1916 70%);border:3px solid #15130f;box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);position:relative}
+.knob{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:ns-resize;user-select:none;-webkit-user-select:none;border-radius:10px;padding:4px}
+.dial{touch-action:none;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a453d,#1b1916 70%);border:3px solid #15130f;box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);position:relative}
 .dial i{position:absolute;left:50%;top:6px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--or)}
 .knob b{font-size:14px;font-weight:600}
 .kv{font-size:13px;color:var(--dim)}
@@ -364,7 +364,7 @@ function setKnob(id,v){
 }
 let drag=null;
 kWrap.addEventListener('pointerdown',e=>{
- const el=e.target.closest('.knob');if(!el)return;e.preventDefault();
+ const el=e.target.closest('.knob');if(!el||(e.pointerType!=='mouse'&&!e.target.closest('.dial')))return;e.preventDefault();
  el.setPointerCapture(e.pointerId);drag={id:el.dataset.k,y:e.clientY,v:S.knob[el.dataset.k]};
 });
 kWrap.addEventListener('pointermove',e=>{if(!drag)return;setKnob(drag.id,drag.v+(drag.y-e.clientY)/160)});
