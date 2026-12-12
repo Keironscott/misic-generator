@@ -189,7 +189,7 @@ select{font:600 16px "Chakra Petch",sans-serif;min-height:44px;border-radius:10p
 </style>
 <div id="seq"></div>
 <details class="howto" id="how"><summary>How to play</summary>
-<h3>Start</h3><ul><li>Tap <b>Tap to start</b> (or Play). Sound needs one tap before a browser will play it, and your phone's silent switch may mute it.</li><li>Pick a <b>Vibe</b>: eleven styles from Hypnotic and Psy prog to Lo-fi, Acid, Ethereal and Zen, with koto, shakuhachi breath, rin bells and a wooden mokugyo.</li><li><b>Japanese scale</b> bends every note of any vibe onto the in scale, for a darker Eastern sound.</li><li><b>Full screen</b> hides everything but the visuals; tap <b>Exit full screen</b> to come back.</li></ul>
+<h3>Start</h3><ul><li>Tap <b>Tap to start</b> (or Play). Sound needs one tap before a browser will play it, and your phone's silent switch may mute it.</li><li>Pick a <b>Vibe</b>: twelve styles from Hypnotic and Psy prog to Lo-fi, Acid, Ethereal, Soul (Rhodes piano, tambourine and a swung groove) and Zen, with koto, shakuhachi breath, rin bells and a wooden mokugyo.</li><li><b>Japanese scale</b> bends every note of any vibe onto the in scale, for a darker Eastern sound.</li><li><b>Full screen</b> hides everything but the visuals; tap <b>Exit full screen</b> to come back.</li></ul>
 <h3>The screen</h3><ul><li>Touch and drag on it: left–right opens the filter, up–down adds space.</li><li>Pick a look under <b>Screen</b>: Tunnel, Orbit, Meters, Horizon, Hold my beer, Agents, Matrix, Sumi (ink in water, painted by the beat), or Auto to cycle them.</li></ul>
 <h3>Perform pads</h3><ul><li><b>Hold to build</b>: a riser and drum roll; let go and it drops on the next beat.</li><li>Hold <b>Stutter</b>, <b>Beat repeat</b>, <b>Echo throw</b> or <b>Low cut</b> for as long as you want the effect.</li><li><b>Breakdown</b> drops the kick, bass and clap until you tap it again. <b>Key − / +</b> shifts every note.</li><li><b>Wind down</b> fades out and stops after 10, 20 or 30 minutes.</li></ul>
 <h3>Layering</h3><ul><li><b>Latch</b> on: tapping a pad locks it on, so you can stack several.</li><li><b>Record moves</b>, play some pads, tap it again: your moves loop every four bars. Record again to add more on top. <b>Clear moves</b> wipes them.</li></ul>
@@ -206,7 +206,7 @@ select{font:600 16px "Chakra Petch",sans-serif;min-height:44px;border-radius:10p
 {
 const $=s=>document.querySelector(s);
 const TR=['kick','hat','clap','bass','chord','arp'],NM=['Kick','Hats','Clap','Bass','Chords','Arp'];
-const CH={m7:[0,3,7,10],m9:[0,3,7,10,14],maj7:[0,4,7,11],sus:[0,5,7,12,14],yo:[0,2,7,9,14]};
+const CH={m7:[0,3,7,10],m9:[0,3,7,10,14],maj7:[0,4,7,11],sus:[0,5,7,12,14],yo:[0,2,7,9,14],maj9:[0,4,7,11,14],dom9:[0,4,10,14]};
 const NN=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const Z=Array(16).fill(0);
 const P={
@@ -228,6 +228,8 @@ const P={
   pat:{kick:'x.........x..x..',hat:'x.xxx.x.x.xxx.x.',clap:'....x.......x..x',bass:'x.........x..x..',chord:'..x.......x.....',arp:'................'},k:{filter:.5,echo:.4,space:.45,swing:.15}},
  minimal:{name:'Minimal',bpm:124,root:48,len:.07,prog:[[0,'m7'],[0,'m7'],[0,'m7'],[-2,'m7']],riff:[0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0],bl:.9,
   pat:{kick:'x...x...x...x...',hat:'..x...x...x...x.',clap:'.......x........',bass:'...x......x...x.',chord:'.x.....x...x....',arp:'..........x.....'},k:{filter:.65,echo:.5,space:.3,swing:.12}},
+ soul:{name:'Soul',bpm:92,root:48,len:.9,soul:1,crackle:1,prog:[[2,'m9'],[7,'dom9'],[0,'maj9'],[9,'m9']],riff:[0,0,0,12,0,0,7,0,0,10,0,0,7,0,5,0],bl:1.3,
+  pat:{kick:'x......x..x.....',hat:'x.x.x.x.x.x.x.x.',clap:'....x.......x...',bass:'x..x..x.x..x..x.',chord:'x.....x.....x...',arp:'.......x.....x..'},k:{filter:.5,echo:.3,space:.55,swing:.35}},
  zen:{name:'Zen',bpm:74,root:50,len:2.2,zen:1,prog:[[0,'yo'],[0,'yo'],[5,'yo'],[0,'yo']],riff:Z,bl:2.4,
   pat:{kick:'x.....x...x.....',hat:'..x...x...x...x.',clap:'x...............',bass:'x.......x.......',chord:'x.......x.......',arp:'x..x..x...x..x..'},k:{filter:.45,echo:.5,space:.8,swing:.1}},
  ethereal:{name:'Ethereal',bpm:70,root:52,len:3.6,prog:[[0,'sus'],[-4,'maj7'],[-7,'sus'],[-2,'maj7']],riff:Z,
@@ -494,11 +496,41 @@ function koto(t,m){
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+1.3);
  g.connect(mBus);g.connect(dIn);g.connect(rIn);o.start(t);o2.start(t);o.stop(t+1.35);o2.stop(t+1.35);
 }
+/* Soul instruments: Rhodes electric piano, snare, tambourine */
+function rhodes(t,notes,len,vel=1){
+ const out=ac.createGain(),trem=ac.createOscillator(),tg=ac.createGain();
+ trem.frequency.value=4.5;tg.gain.value=.18;trem.connect(tg);tg.connect(out.gain);out.gain.value=.82;
+ out.connect(mBus);const rs=ac.createGain();rs.gain.value=.35;out.connect(rs);rs.connect(rIn);
+ const end=t+Math.max(.6,len);
+ notes.forEach(m=>{
+  const f=hz(m),c=ac.createOscillator(),md=ac.createOscillator(),mg=ac.createGain(),g=ac.createGain();
+  c.type='sine';md.type='sine';c.frequency.value=f;md.frequency.value=f;
+  mg.gain.setValueAtTime(f*2.2*vel,t);mg.gain.exponentialRampToValueAtTime(f*.15,t+.25);md.connect(mg);mg.connect(c.frequency);
+  const a=.11*vel/Math.sqrt(notes.length);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.006);g.gain.exponentialRampToValueAtTime(a*.45,t+.4);g.gain.exponentialRampToValueAtTime(.0001,end+.4);
+  c.connect(g);g.connect(out);c.start(t);md.start(t);c.stop(end+.45);md.stop(end+.45);
+ });
+ trem.start(t);trem.stop(end+.45);
+}
+function snare(t,v=1){
+ const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(160,t+.08);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35*v,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.1);o.connect(g);g.connect(dBus);o.start(t);o.stop(t+.12);
+ const n=nz(t,.18,'bandpass',1900,.9,.42*v,dBus);n.connect(rIn);
+}
+function tamb(t,v){nz(t,.09,'highpass',8000,1,.16*v,dBus);nz(t+.012,.05,'highpass',9500,1,.08*v,dBus)}
 function play(s,t){
  const p=P[S.preset],pr=p.prog[chordIdx%p.prog.length],off=pr[0]+(S.tr||0)+dataTr;
  const tt=t+(s%2?S.knob.swing*sd()*.5:0);
  const on=k=>S.pat[k][s]&&!S.mute[k]&&!(build&&(k==='kick'||k==='bass'))&&!(bdOn&&(k==='kick'||k==='bass'||k==='clap'));
  if(build){const el=(performance.now()-build.t0)/1000,div=el<2?4:el<4?2:1;if(s%div===0)clap(tt,Math.min(1.2,.35+el*.12))}
+ if(p.soul){
+  if(on('kick'))kick(tt,s===0?.95:.75,0);
+  if(on('hat'))tamb(tt,s%4===2?1:.5);
+  if(on('clap'))snare(tt,s%8===4?1:.8);
+  if(on('bass'))bass(tt,p.root-12+off+(p.riff[s]||0),sd()*(p.bl||1.7));
+  if(on('chord'))rhodes(tt,CH[pr[1]].map(i=>p.root+12+off+i),p.len*(p.bpm/bpm())*(s%8===6?.6:1),s===0?1:.8);
+  if(on('arp')){const ns=CH[pr[1]];rhodes(tt,[p.root+24+off+ns[(Math.random()*ns.length)|0]],.5,.7)}
+  return;
+ }
  if(p.zen){
   if(on('arp')){const ns=CH[pr[1]],i=arpI++;koto(tt,p.root+24+off+ns[i%ns.length]+(Math.floor(i/ns.length)%2)*12)}
   if(on('kick'))mokugyo(tt,s%4===0?1:.7);if(on('hat'))shaker(tt,s%4===2?1:.6);
