@@ -36,7 +36,9 @@ header p{margin:0;color:var(--dim);font-size:14px}
 <style>
 .screen{position:relative;height:clamp(230px,46vh,520px);border-radius:16px;background:var(--scr);border:10px solid #15130f;overflow:hidden;box-shadow:inset 0 0 60px rgba(0,0,0,.8)}
 .screen canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
-#gl{display:none}
+#gl,#sumi{display:none}
+.screen.paper .hud,.screen.paper .hint{color:#17171c}
+.screen.paper::after{opacity:.35}
 #cv{z-index:1}
 .screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
 .hud{position:absolute;top:10px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;color:var(--ph);font-size:14px;opacity:.85;pointer-events:none;z-index:2}
@@ -55,6 +57,7 @@ body.zen{overflow:hidden}
 </style>
 <div class="screen" id="scr">
   <canvas id="gl"></canvas>
+  <canvas id="sumi"></canvas>
   <canvas id="cv"></canvas>
   <div class="hud"><span id="hudL">Hypnotic</span><span id="hudR">130 bpm</span></div>
   <button class="go" id="go">Tap to start</button>
@@ -110,7 +113,7 @@ body.zen{overflow:hidden}
 #build{background:var(--ye);border-color:var(--ye);color:#1c120a;touch-action:pan-y;user-select:none;-webkit-user-select:none;min-width:140px}
 #build.live{background:#fff4e0;border-color:#fff4e0;box-shadow:0 0 24px rgba(242,182,46,.6)}
 .warps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-.warp{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;background:#1b1916;border:1px solid var(--edge);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;min-height:96px;font:600 17px "Chakra Petch",sans-serif}
+.warp{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;background:#1b1916;border:1px solid var(--edge);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;min-height:96px;font:600 17px "Chakra Petch",sans-serif}
 .warp small{display:block;font-size:12px;font-weight:500;color:var(--dim)}
 .warp.on{border-color:var(--or);box-shadow:0 0 18px rgba(255,106,26,.4)}
 .disc{flex:none;width:64px;height:64px;border-radius:50%;background:repeating-radial-gradient(#101010 0 2px,#262422 2px 4px);position:relative;box-shadow:0 4px 12px rgba(0,0,0,.6)}
@@ -119,7 +122,7 @@ body.zen{overflow:hidden}
 #wind.on{background:var(--cr);border-color:var(--cr);color:#1c120a}
 </style>
 <div class="bar">
-  <div class="grp"><span class="lab">Transport</span><div class="row"><button id="play">Play</button><button id="evolve" aria-pressed="false">Evolve</button><button id="drift" class="on">Chord drift</button></div></div>
+  <div class="grp"><span class="lab">Transport</span><div class="row"><button id="play">Play</button><button id="evolve" aria-pressed="false">Evolve</button><button id="drift" class="on">Chord drift</button><button id="jp">Japanese scale</button></div></div>
   <div class="grp"><span class="lab">Vibe</span><div class="row" id="vibes"></div></div>
   <div class="grp"><span class="lab">Screen</span><div class="row" id="modes"></div></div>
   <div class="grp"><span class="lab">&nbsp;</span><div class="row"><button id="zen">Full screen</button></div></div>
@@ -186,11 +189,11 @@ select{font:600 16px "Chakra Petch",sans-serif;min-height:44px;border-radius:10p
 </style>
 <div id="seq"></div>
 <details class="howto" id="how"><summary>How to play</summary>
-<h3>Start</h3><ul><li>Tap <b>Tap to start</b> (or Play). Sound needs one tap before a browser will play it, and your phone's silent switch may mute it.</li><li>Pick a <b>Vibe</b>: ten styles from Hypnotic and Psy prog to Lo-fi, Acid and Ethereal.</li><li><b>Full screen</b> hides everything but the visuals; tap <b>Exit full screen</b> to come back.</li></ul>
-<h3>The screen</h3><ul><li>Touch and drag on it: left–right opens the filter, up–down adds space.</li><li>Pick a look under <b>Screen</b>: Tunnel, Orbit, Meters, Horizon, Hold my beer, Agents, Matrix, or Auto to cycle them.</li></ul>
+<h3>Start</h3><ul><li>Tap <b>Tap to start</b> (or Play). Sound needs one tap before a browser will play it, and your phone's silent switch may mute it.</li><li>Pick a <b>Vibe</b>: eleven styles from Hypnotic and Psy prog to Lo-fi, Acid, Ethereal and Zen, with koto, shakuhachi breath, rin bells and a wooden mokugyo.</li><li><b>Japanese scale</b> bends every note of any vibe onto the in scale, for a darker Eastern sound.</li><li><b>Full screen</b> hides everything but the visuals; tap <b>Exit full screen</b> to come back.</li></ul>
+<h3>The screen</h3><ul><li>Touch and drag on it: left–right opens the filter, up–down adds space.</li><li>Pick a look under <b>Screen</b>: Tunnel, Orbit, Meters, Horizon, Hold my beer, Agents, Matrix, Sumi (ink in water, painted by the beat), or Auto to cycle them.</li></ul>
 <h3>Perform pads</h3><ul><li><b>Hold to build</b>: a riser and drum roll; let go and it drops on the next beat.</li><li>Hold <b>Stutter</b>, <b>Beat repeat</b>, <b>Echo throw</b> or <b>Low cut</b> for as long as you want the effect.</li><li><b>Breakdown</b> drops the kick, bass and clap until you tap it again. <b>Key − / +</b> shifts every note.</li><li><b>Wind down</b> fades out and stops after 10, 20 or 30 minutes.</li></ul>
 <h3>Layering</h3><ul><li><b>Latch</b> on: tapping a pad locks it on, so you can stack several.</li><li><b>Record moves</b>, play some pads, tap it again: your moves loop every four bars. Record again to add more on top. <b>Clear moves</b> wipes them.</li></ul>
-<h3>The two records</h3><ul><li><b>Tone sweep</b>: hold the record and drag left to sink everything into a warm, muffled filter, or right to thin it out to a tinny, resonant whisper; let go and it springs back to full sound.</li><li><b>Tempo ride</b>: drag left or right to ride the tempo to somewhere new; it stays there when you let go.</li></ul>
+<h3>The two records</h3><ul><li><b>Tone sweep</b>: hold the record and drag gently left to sink everything into a warm, muffled filter, or right to thin it out to a tinny, resonant whisper; let go and it springs back to full sound.</li><li><b>Tempo ride</b>: drag left or right to ride the tempo to somewhere new; it stays there when you let go.</li></ul>
 <h3>Make it yours</h3><ul><li>Tap steps on the grid to change the pattern; tap a track name to mute it.</li><li><b>Evolve</b> keeps changing the pattern every four bars; <b>Chord drift</b> moves through the chords.</li><li>Drag knobs up or down; double-tap one to reset it. Tap the current vibe again to reload its pattern.</li></ul>
 <h3>World mode</h3><ul><li><b>Play the world</b>: the live sun, moon and season over the place you pick write the music.</li><li><b>Load a CSV</b> of numbers (steps, temperatures, prices) and it bends the key and filter as it steps through them, on any vibe.</li></ul>
 <h3>On a computer</h3><ul><li>Space plays and stops. Keys 1–4 hold Stutter, Beat repeat, Echo throw and Low cut.</li></ul>
@@ -203,7 +206,7 @@ select{font:600 16px "Chakra Petch",sans-serif;min-height:44px;border-radius:10p
 {
 const $=s=>document.querySelector(s);
 const TR=['kick','hat','clap','bass','chord','arp'],NM=['Kick','Hats','Clap','Bass','Chords','Arp'];
-const CH={m7:[0,3,7,10],m9:[0,3,7,10,14],maj7:[0,4,7,11],sus:[0,5,7,12,14]};
+const CH={m7:[0,3,7,10],m9:[0,3,7,10,14],maj7:[0,4,7,11],sus:[0,5,7,12,14],yo:[0,2,7,9,14]};
 const NN=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const Z=Array(16).fill(0);
 const P={
@@ -225,6 +228,8 @@ const P={
   pat:{kick:'x.........x..x..',hat:'x.xxx.x.x.xxx.x.',clap:'....x.......x..x',bass:'x.........x..x..',chord:'..x.......x.....',arp:'................'},k:{filter:.5,echo:.4,space:.45,swing:.15}},
  minimal:{name:'Minimal',bpm:124,root:48,len:.07,prog:[[0,'m7'],[0,'m7'],[0,'m7'],[-2,'m7']],riff:[0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0],bl:.9,
   pat:{kick:'x...x...x...x...',hat:'..x...x...x...x.',clap:'.......x........',bass:'...x......x...x.',chord:'.x.....x...x....',arp:'..........x.....'},k:{filter:.65,echo:.5,space:.3,swing:.12}},
+ zen:{name:'Zen',bpm:74,root:50,len:2.2,zen:1,prog:[[0,'yo'],[0,'yo'],[5,'yo'],[0,'yo']],riff:Z,bl:2.4,
+  pat:{kick:'x.....x...x.....',hat:'..x...x...x...x.',clap:'x...............',bass:'x.......x.......',chord:'x.......x.......',arp:'x..x..x...x..x..'},k:{filter:.45,echo:.5,space:.8,swing:.1}},
  ethereal:{name:'Ethereal',bpm:70,root:52,len:3.6,prog:[[0,'sus'],[-4,'maj7'],[-7,'sus'],[-2,'maj7']],riff:Z,
   pat:{kick:'x...............',hat:'................',clap:'................',bass:'x.......x.......',chord:'x...............',arp:'x...x...x...x...'},k:{filter:.3,echo:.6,space:.92,swing:0}}
 };
@@ -271,7 +276,7 @@ function buildWorld(){
 }
 P.world=buildWorld();
 
-const MODES=[['tunnel','Tunnel'],['orbit','Orbit'],['bars','Meters'],['horizon','Horizon'],['beer','Hold my beer'],['agents','Agents'],['matrix','Matrix'],['auto','Auto']];
+const MODES=[['tunnel','Tunnel'],['orbit','Orbit'],['bars','Meters'],['horizon','Horizon'],['beer','Hold my beer'],['agents','Agents'],['matrix','Matrix'],['sumi','Sumi'],['auto','Auto']];
 const KN=[
  {id:'tempo',l:'Tempo',f:v=>Math.round(60+90*v)+' bpm'},
  {id:'filter',l:'Filter',f:v=>Math.round(v*100)+'%'},
@@ -293,7 +298,7 @@ try{
  const d=JSON.parse(localStorage.getItem('nightdrift-v3')||'null');
  if(d&&P[d.preset]&&d.pat&&TR.every(t=>Array.isArray(d.pat[t])&&d.pat[t].length===16)){
   S.preset=d.preset;S.pat=d.pat;Object.assign(S.knob,d.knob||{});S.mute=d.mute||{};
-  if(MODES.some(m=>m[0]===d.mode))S.mode=d.mode;S.drift=d.drift!==false;S.tr=Math.max(-7,Math.min(7,+d.tr||0));
+  if(MODES.some(m=>m[0]===d.mode))S.mode=d.mode;S.drift=d.drift!==false;S.jp=!!d.jp;S.tr=Math.max(-7,Math.min(7,+d.tr||0));
  }
 }catch(e){}
 let svT;
@@ -323,7 +328,7 @@ $('#modes').innerHTML=MODES.map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).
 function refreshButtons(){if(typeof worldChips==='function'&&$('#wchips'))try{worldChips()}catch(e){}
  document.querySelectorAll('#vibes button').forEach(b=>b.classList.toggle('on',b.dataset.p===S.preset));
  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
- $('#drift').classList.toggle('on',S.drift);
+ $('#drift').classList.toggle('on',S.drift);$('#jp').classList.toggle('on',!!S.jp);
 }
 $('#vibes').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -332,6 +337,7 @@ $('#vibes').addEventListener('click',e=>{
 });
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;refreshButtons();save();g.fillStyle='#0c100d';g.fillRect(0,0,cv.width,cv.height)});
 $('#drift').addEventListener('click',()=>{S.drift=!S.drift;refreshButtons();save()});
+$('#jp').addEventListener('click',()=>{S.jp=!S.jp;refreshButtons();save();msg(S.jp?'Japanese scale':'Western scale')});
 let evo=false,evoF=null;
 function msg(t){msgT=t;msgAt=performance.now()}
 function evolveNow(){
@@ -388,7 +394,9 @@ const WARP={f:1,t:1,on:false};let djHP,djLP,liveG,scrG,bdOn=false,hp,thr,rep=nul
 let ac,master,mBus,mf,dBus,dIn,dl,fb,dOut,rIn,rOut,an,noise,fq,td;
 let dataTr=0,arpNote=0,windMul=1,build=null,dropPending=false,dropFlash=-1e9,arpI=0;
 let playing=false,nextT=0,step=0,bars=0,chordIdx=0,timer=null,queue=[];
-const hz=m=>440*Math.pow(2,(m-69)/12)*WARP.f;
+const INS=[0,1,5,7,8];
+function jq(m){if(!S.jp)return m;const r=(P[S.preset].root+(S.tr||0)+dataTr)%12,rel=((Math.round(m)-r)%12+12)%12;let best=0,bd=99;for(const d of INS)for(const k of[d,d+12,d-12]){const dd=Math.abs(k-rel);if(dd<bd){bd=dd;best=k}}return m+best-rel}
+const hz=m=>440*Math.pow(2,(jq(m)-69)/12)*WARP.f;
 function initAudio(){
  if(ac)return;
  ac=new (window.AudioContext||window.webkitAudioContext)();
@@ -458,11 +466,47 @@ function chord(t,notes,len){
  f.connect(v);v.connect(mBus);v.connect(dIn);v.connect(rIn);
  notes.forEach(m=>[-7,7].forEach(d=>{const o=ac.createOscillator(),og=ac.createGain();o.type='sawtooth';o.frequency.value=hz(m);o.detune.value=d;og.gain.value=1/(notes.length*2);o.connect(og);og.connect(f);o.start(t);o.stop(t+len+.05)}));
 }
+
+/* Zen instruments: mokugyo, shaker, rin bell, shakuhachi breath, koto pluck */
+function mokugyo(t,v=1){
+ const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(330,t+.12);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55*v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(dBus);o.start(t);o.stop(t+.22);
+ nz(t,.07,'bandpass',850,6,.5*v,dBus);
+}
+function shaker(t,v){nz(t,.06,'bandpass',6500,1.5,.12*v,dBus)}
+function rin(t,f,amp,dec){
+ [[1,1,1],[2.76,.4,.6],[5.4,.13,.35]].forEach(([r,a,d])=>[1,1.003].forEach(det=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*r*det;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp*a*.5,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dec*d);o.connect(g);g.connect(mBus);g.connect(rIn);o.start(t);o.stop(t+dec*d+.05)}));
+}
+function shaku(t,m,len){
+ const f=hz(m),o=ac.createOscillator(),lfo=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();
+ o.type='sine';o.frequency.setValueAtTime(f*.97,t);o.frequency.exponentialRampToValueAtTime(f,t+.25);
+ lfo.frequency.value=5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.006,t+len*.6);lfo.connect(lg);lg.connect(o.frequency);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.35);g.gain.setValueAtTime(.16,t+len*.7);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+ o.connect(g);g.connect(mBus);g.connect(rIn);g.connect(dIn);o.start(t);lfo.start(t);o.stop(t+len+.05);lfo.stop(t+len+.05);
+ const b=nz(t,len,'bandpass',f*2,8,.05,mBus);b.connect(rIn);
+}
+function koto(t,m){
+ const f=hz(m),o=ac.createOscillator(),o2=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain();
+ o.type='triangle';o2.type='sawtooth';o2.detune.value=4;[o,o2].forEach(x=>{x.frequency.setValueAtTime(f*1.025,t);x.frequency.exponentialRampToValueAtTime(f,t+.04)});
+ fl.type='lowpass';fl.Q.value=2;fl.frequency.setValueAtTime(3200,t);fl.frequency.exponentialRampToValueAtTime(500,t+.6);
+ const g2=ac.createGain();g2.gain.value=.35;o2.connect(g2);g2.connect(fl);o.connect(fl);fl.connect(g);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+1.3);
+ g.connect(mBus);g.connect(dIn);g.connect(rIn);o.start(t);o2.start(t);o.stop(t+1.35);o2.stop(t+1.35);
+}
 function play(s,t){
  const p=P[S.preset],pr=p.prog[chordIdx%p.prog.length],off=pr[0]+(S.tr||0)+dataTr;
  const tt=t+(s%2?S.knob.swing*sd()*.5:0);
  const on=k=>S.pat[k][s]&&!S.mute[k]&&!(build&&(k==='kick'||k==='bass'))&&!(bdOn&&(k==='kick'||k==='bass'||k==='clap'));
  if(build){const el=(performance.now()-build.t0)/1000,div=el<2?4:el<4?2:1;if(s%div===0)clap(tt,Math.min(1.2,.35+el*.12))}
+ if(p.zen){
+  if(on('arp')){const ns=CH[pr[1]],i=arpI++;koto(tt,p.root+24+off+ns[i%ns.length]+(Math.floor(i/ns.length)%2)*12)}
+  if(on('kick'))mokugyo(tt,s%4===0?1:.7);if(on('hat'))shaker(tt,s%4===2?1:.6);
+  if(on('clap'))rin(tt,hz(p.root+36+off),.12,7);
+  if(on('bass'))bass(tt,p.root-12+off,sd()*(p.bl||1.7));
+  if(on('chord')){const ns=CH[pr[1]];shaku(tt,p.root+12+off+ns[Math.floor(Math.random()*ns.length)],p.len*(p.bpm/bpm()))}
+  return;
+ }
  if(on('arp')){const ns=CH[pr[1]],i=arpI++;arpNote=i;pluck(tt,p.root+24+off+ns[i%ns.length]+(Math.floor(i/ns.length)%2)*12)}
  if(on('kick'))kick(tt,s%4===0?1:.85,p.rumble);
  if(on('hat'))hat(tt,s%4===2?1:.6);
@@ -601,12 +645,12 @@ const vin=$('#vinyl');let vx=0,vt=0,vLast=0,discA=0;
 const TONE={d:0,t:0,on:false};
 function toneApply(){
  if(!ac)return;const d=TONE.d,t=ac.currentTime;
- djLP.frequency.setTargetAtTime(d<0?Math.max(70,20000*Math.pow(2,d*8)):20000,t,.02);
- djHP.frequency.setTargetAtTime(d>0?20*Math.pow(2,d*9):20,t,.02);
- const q=.7+Math.abs(d)*6;djLP.Q.setTargetAtTime(d<0?q:.7,t,.02);djHP.Q.setTargetAtTime(d>0?q:.7,t,.02);
+ djLP.frequency.setTargetAtTime(d<0?Math.max(180,16000*Math.pow(2,d*6.4)):20000,t,.04);
+ djHP.frequency.setTargetAtTime(d>0?25*Math.pow(2,d*7):20,t,.04);
+ const q=.7+Math.abs(d)*2.2;djLP.Q.setTargetAtTime(d<0?q:.7,t,.02);djHP.Q.setTargetAtTime(d>0?q:.7,t,.02);
 }
 vin.addEventListener('pointerdown',async e=>{e.preventDefault();vin.setPointerCapture(e.pointerId);if(!playing)await start();TONE.on=true;vx=e.clientX;vin.classList.add('on');msg('Tone')});
-vin.addEventListener('pointermove',e=>{if(!TONE.on)return;TONE.t=Math.max(-1,Math.min(1,(e.clientX-vx)/(vin.clientWidth*.45)))});
+vin.addEventListener('pointermove',e=>{if(!TONE.on)return;{const r=(e.clientX-vx)/(vin.clientWidth*.8),dz=Math.sign(r)*Math.max(0,Math.abs(r)-.05)/.95;TONE.t=Math.max(-1,Math.min(1,dz))}});
 const vEnd=()=>{if(!TONE.on)return;TONE.on=false;TONE.t=0;vin.classList.remove('on')};
 vin.addEventListener('pointerup',vEnd);vin.addEventListener('pointercancel',vEnd);
 const ride=$('#ride');let rx=0,r0=0,rOn=false,discB=0;
@@ -707,9 +751,12 @@ function frame(now){
  {const dtt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now;discA+=playing?200*dtt*(1+TONE.d*.6):0;$('#disc').style.transform=`rotate(${discA%360}deg)`;discB+=playing?200*dtt*bpm()/120:0;$('#disc2').style.transform=`rotate(${discB%360}deg)`}
  if(pad.on){pad.x+=(pad.tx-pad.x)*.18;pad.y+=(pad.ty-pad.y)*.12;setKnob('filter',pad.x);setKnob('space',.15+.7*pad.y)}
  if(build&&!dropPending){const el=(now-build.t0)/1000;setKnob('filter',build.f0+(1-build.f0)*Math.min(1,el/6));setKnob('echo',Math.max(build.e0,Math.min(.85,build.e0+el*.06)));ph+=Math.min(.03,el*.004)}
- const md=S.mode==='auto'?MODES[Math.floor(bars/8)%(MODES.length-1)][0]:S.mode;
+ let md=S.mode==='auto'?MODES[Math.floor(bars/8)%(MODES.length-1)][0]:S.mode;
  if(md!=='beer'&&GL&&GL.c.style.display!=='none')GL.c.style.display='none';
- if(md==='beer'&&beer(now)){g.clearRect(0,0,W,H)}else if(md==='beer')tunnel(now);else if(md==='agents')agents(now,idle);else if(md==='matrix')matrix(now);else if(md==='tunnel')tunnel(now);else if(md==='orbit')orbit(now,idle);else if(md==='bars')meters(idle,now);else horizon(now,idle);
+ if(md!=='sumi'&&SU&&SU.cvs.style.display!=='none')SU.cvs.style.display='none';
+ scr.classList.toggle('paper',md==='sumi');
+ if(md==='sumi'){if(sumi(now))g.clearRect(0,0,W,H);else md='tunnel'}
+ if(md==='sumi'){}else if(md==='beer'&&beer(now)){g.clearRect(0,0,W,H)}else if(md==='beer')tunnel(now);else if(md==='agents')agents(now,idle);else if(md==='matrix')matrix(now);else if(md==='tunnel')tunnel(now);else if(md==='orbit')orbit(now,idle);else if(md==='bars')meters(idle,now);else horizon(now,idle);
  if(DATA){const n=DATA.v.length,bh=H*.12,y0=H-bh-8*dpr;g.globalAlpha=.75;g.strokeStyle=CR;g.lineWidth=1.5*dpr;g.beginPath();
   const st=Math.max(1,Math.floor(n/W));for(let i=0;i<n;i+=st){const x=i/(n-1)*W,y=y0+bh-DATA.v[i]*bh;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
   const ci=(di-1+n)%n;g.fillStyle=YE;g.globalAlpha=1;g.beginPath();g.arc(ci/(n-1)*W,y0+bh-DATA.v[ci]*bh,5*dpr,0,Math.PI*2);g.fill()}
@@ -876,6 +923,115 @@ function matrix(now){
  }
  if(now-dropFlash<120){g.fillStyle='#eaffea';g.globalAlpha=.4;g.fillRect(0,0,W,H)}
  g.globalAlpha=1;
+}
+/* Sumi: ink in water on washi paper, a fluid simulation painted by the music */
+let SU=null,suLast=0,suChord=-1,suBeat=0,suEnso=null,suDrop=-1e9,suPad=null;
+function suInit(){
+ try{
+ const cvs=$('#sumi'),gl=cvs.getContext('webgl2',{alpha:false,depth:false,stencil:false,antialias:false});
+ if(!gl||!gl.getExtension('EXT_color_buffer_float'))return false;gl.getExtension('OES_texture_float_linear');
+ const VS=`#version 300 es
+precision highp float;in vec2 aPos;uniform vec2 texel;out vec2 vUv,vL,vR,vT,vB;
+void main(){vUv=aPos*.5+.5;vL=vUv-vec2(texel.x,0.);vR=vUv+vec2(texel.x,0.);vT=vUv+vec2(0.,texel.y);vB=vUv-vec2(0.,texel.y);gl_Position=vec4(aPos,0.,1.);}`;
+ const H=`#version 300 es
+precision highp float;precision highp sampler2D;in vec2 vUv,vL,vR,vT,vB;out vec4 o;`;
+ const FS={
+ splat:H+`uniform sampler2D uT;uniform float aspect,radius;uniform vec3 color;uniform vec2 point;
+void main(){vec2 p=vUv-point;p.x*=aspect;vec3 s=exp(-dot(p,p)/radius)*color;o=vec4(texture(uT,vUv).xyz+s,1.);}`,
+ advect:H+`uniform sampler2D uV,uS;uniform vec2 vt;uniform float dt,diss;
+void main(){vec2 c=vUv-dt*texture(uV,vUv).xy*vt;o=texture(uS,c)/(1.+diss*dt);}`,
+ div:H+`uniform sampler2D uV;void main(){float L=texture(uV,vL).x,R=texture(uV,vR).x,T=texture(uV,vT).y,B=texture(uV,vB).y;vec2 C=texture(uV,vUv).xy;
+if(vL.x<0.)L=-C.x;if(vR.x>1.)R=-C.x;if(vT.y>1.)T=-C.y;if(vB.y<0.)B=-C.y;o=vec4(.5*(R-L+T-B),0.,0.,1.);}`,
+ curl:H+`uniform sampler2D uV;void main(){float L=texture(uV,vL).y,R=texture(uV,vR).y,T=texture(uV,vT).x,B=texture(uV,vB).x;o=vec4(.5*(R-L-T+B),0.,0.,1.);}`,
+ vort:H+`uniform sampler2D uV,uC;uniform float curl,dt;void main(){float L=texture(uC,vL).x,R=texture(uC,vR).x,T=texture(uC,vT).x,B=texture(uC,vB).x,C=texture(uC,vUv).x;
+vec2 f=.5*vec2(abs(T)-abs(B),abs(R)-abs(L));f/=length(f)+1e-4;f*=curl*C;f.y*=-1.;vec2 v=texture(uV,vUv).xy+f*dt;o=vec4(clamp(v,-1000.,1000.),0.,1.);}`,
+ pres:H+`uniform sampler2D uP,uD;void main(){float L=texture(uP,vL).x,R=texture(uP,vR).x,T=texture(uP,vT).x,B=texture(uP,vB).x;o=vec4((L+R+B+T-texture(uD,vUv).x)*.25,0.,0.,1.);}`,
+ grad:H+`uniform sampler2D uP,uV;void main(){float L=texture(uP,vL).x,R=texture(uP,vR).x,T=texture(uP,vT).x,B=texture(uP,vB).x;vec2 v=texture(uV,vUv).xy-vec2(R-L,T-B);o=vec4(v,0.,1.);}`,
+ scale:H+`uniform sampler2D uT;uniform float k;void main(){o=k*texture(uT,vUv);}`,
+ bleed:H+`uniform sampler2D uT;uniform float amt;void main(){vec4 c=texture(uT,vUv);vec4 n=(texture(uT,vL)+texture(uT,vR)+texture(uT,vT)+texture(uT,vB))*.25;
+float wet=smoothstep(.02,.4,dot(c.rgb,vec3(1.)));o=max(mix(c,n,amt*wet),0.);}`,
+ show:H+`uniform sampler2D uD;uniform vec2 res;uniform vec3 paper;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
+void main(){
+ vec3 ink=max(texture(uD,vUv).rgb,0.);float tot=ink.r+ink.g+ink.b;
+ float L=dot(texture(uD,vL).rgb,vec3(1)),R=dot(texture(uD,vR).rgb,vec3(1)),T=dot(texture(uD,vT).rgb,vec3(1)),B=dot(texture(uD,vB).rgb,vec3(1));
+ float edge=length(vec2(R-L,T-B));vec2 px=vUv*res;
+ float fib=fbm(px*vec2(.006,.028)),grain=fbm(px*.42),cloud=fbm(px*.0025+3.);
+ float gran=mix(1.,.62+.75*grain,smoothstep(.04,.5,tot)*(1.-smoothstep(1.4,3.,tot)));
+ vec3 ab=ink.r*vec3(2.5,2.5,2.4)+ink.g*vec3(.15,1.9,2.1)+ink.b*vec3(1.55,1.05,.5);
+ ab*=gran;ab*=1.+clamp(edge*5.,0.,1.6);
+ vec3 pap=paper*(.93+.07*fib)*(1.-.035*grain)*(.97+.05*cloud);vec3 col=pap*exp(-ab);
+ vec2 q=(vUv-.5)*vec2(res.x/res.y,1.);col*=mix(.84,1.,smoothstep(1.15,.3,length(q)));o=vec4(col,1.);}`};
+ const sh=(type,src)=>{const x=gl.createShader(type);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
+ const vs=sh(gl.VERTEX_SHADER,VS),PR={};
+ for(const k in FS){const pg=gl.createProgram();gl.attachShader(pg,vs);gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS[k]));gl.bindAttribLocation(pg,0,'aPos');gl.linkProgram(pg);
+  if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pg));
+  const u={},n=gl.getProgramParameter(pg,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const nm=gl.getActiveUniform(pg,i).name;u[nm]=gl.getUniformLocation(pg,nm)}PR[k]={pg,u}}
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,-1,1,1,1,1,-1]),gl.STATIC_DRAW);
+ const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array([0,1,2,0,2,3]),gl.STATIC_DRAW);
+ gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(0);
+ const fbo=(w,h)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);
+  const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  return{t,f,w,h,tx:[1/w,1/h],bind(i){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);return i}}};
+ const dbl=(w,h)=>{let a=fbo(w,h),b=fbo(w,h);return{get r(){return a},get w(){return b},swap(){const t=a;a=b;b=t},tx:a.tx}};
+ const S2={gl,cvs,PR,fbo,dbl,W:0,H:0};
+ S2.use=(k,tx)=>{const q=PR[k];gl.useProgram(q.pg);if(q.u.texel)gl.uniform2fv(q.u.texel,tx);return q.u};
+ S2.blit=tg=>{if(tg){gl.viewport(0,0,tg.w,tg.h);gl.bindFramebuffer(gl.FRAMEBUFFER,tg.f)}else{gl.viewport(0,0,S2.W,S2.H);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}gl.drawElements(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0)};
+ return S2;
+ }catch(e){console.warn('Sumi needs WebGL2',e);return false}
+}
+function suSize(){
+ const cw=cv.clientWidth,ch=cv.clientHeight,q=Math.min(1.5,devicePixelRatio||1)*Math.min(1,700/Math.max(cw,ch,1));
+ const w=Math.max(2,Math.round(cw*q)),h=Math.max(2,Math.round(ch*q));
+ if(SU.W===w&&SU.H===h)return;SU.cvs.width=w;SU.cvs.height=h;SU.W=w;SU.H=h;
+ const sz=b=>{const ar=w/h;return ar>1?[Math.round(b*ar),b]:[b,Math.round(b/ar)]};
+ const [sw,sh2]=sz(96),[dw,dh]=sz(Math.min(512,Math.max(w,h)));
+ SU.vel=SU.dbl(sw,sh2);SU.dye=SU.dbl(dw,dh);SU.div=SU.fbo(sw,sh2);SU.crl=SU.fbo(sw,sh2);SU.pre=SU.dbl(sw,sh2);
+ for(let i=0;i<3;i++)suSplat(.5+(Math.random()-.5)*.3,.5+(Math.random()-.5)*.3,(Math.random()-.5)*300,(Math.random()-.5)*300,[.05,0,.12],.5);
+}
+function suSplat(x,y,dx,dy,col,r){
+ const gl=SU.gl,ar=SU.W/SU.H;
+ let u=SU.use('splat',SU.vel.tx);gl.uniform1i(u.uT,SU.vel.r.bind(0));gl.uniform1f(u.aspect,ar);gl.uniform2f(u.point,x,y);gl.uniform3f(u.color,dx,dy,0);gl.uniform1f(u.radius,r/100*(ar>1?ar:1));SU.blit(SU.vel.w);SU.vel.swap();
+ u=SU.use('splat',SU.dye.tx);gl.uniform1i(u.uT,SU.dye.r.bind(0));gl.uniform1f(u.aspect,ar);gl.uniform2f(u.point,x,y);gl.uniform3f(u.color,col[0],col[1],col[2]);gl.uniform1f(u.radius,r/100*(ar>1?ar:1)*.9);SU.blit(SU.dye.w);SU.dye.swap();
+}
+function suRing(x,y,r,force,ink){const ar=SU.W/SU.H;for(let i=0;i<10;i++){const a=i/10*Math.PI*2;suSplat(x+Math.cos(a)*r/ar,y+Math.sin(a)*r,Math.cos(a)*force,Math.sin(a)*force,ink||[0,0,0],.012)}}
+function sumi(now){
+ if(SU===null)SU=suInit();if(!SU)return false;
+ SU.cvs.style.display='block';suSize();
+ const gl=SU.gl,dt=Math.min(1/30,(now-(suLast||now))/1000)||1/60;suLast=now;
+ const bu=build&&!dropPending?Math.min(1,(now-build.t0)/6000):0,red=bu+(fxActive.throw?.4:0);
+ // the music paints
+ if(playing&&beatN!==suBeat){suBeat=beatN;const x=.15+Math.random()*.7,y=.2+Math.random()*.6,k=.12+E.b*.25;
+  suSplat(x,y,0,0,[k,red*k*1.4,k*.35],.02+E.b*.03);suRing(x,y,.02+E.b*.02,150+E.b*350,[k*.1,0,k*.08])}
+ if(playing&&chordIdx!==suChord){suChord=chordIdx;for(let i=0;i<4;i++)suSplat(.2+Math.random()*.6,.25+Math.random()*.5,(Math.random()-.5)*120,(Math.random()-.5)*120,[.01,0,.07],.3)}
+ if(playing&&Math.random()<E.h*.5){const x=.1+Math.random()*.8,y=.15+Math.random()*.7,a=Math.random()*6.28;suSplat(x,y,Math.cos(a)*300,Math.sin(a)*300,[.04,0,.02],.006)}
+ if(dropFlash>suDrop&&now-dropFlash<200){suDrop=dropFlash;suEnso={t:0,a0:-Math.PI*.55+(Math.random()-.5)*.4}}
+ if(suEnso){const D=2.6,t0=suEnso.t;suEnso.t+=dt;const t1=Math.min(suEnso.t,D),ar=SU.W/SU.H,rad=.28,rx=rad/(ar>1?ar:1),ry=rad*(ar>1?1:ar);
+  for(let i=0;i<4;i++){const u=(t0+(t1-t0)*i/4)/D,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,a=suEnso.a0+e*Math.PI*2*.93,load=(u<.06?u/.06:1)*(1-u*.55)*(u>.7&&Math.random()<(u-.7)*2.4?0:1);
+   suSplat(.5+Math.cos(a)*rx,.5+Math.sin(a)*ry,-Math.sin(a)*20,Math.cos(a)*20,[.4*load,0,.06*load],.028+.03*(1-u))}
+  if(suEnso.t>=D)suEnso=null}
+ if(pad.on){const x=pad.tx,y=pad.ty;if(suPad){const dx=x-suPad[0],dy=y-suPad[1];if(Math.hypot(dx,dy)>.002)suSplat(x,y,dx*5000,dy*5000,[.07,0,.03],.04)}suPad=[x,y]}else suPad=null;
+ // simulate
+ const curl=3+18*E.m+40*bu+(fxActive.stutter?30:0),vDiss=.5+(bdOn?1.5:0),dDiss=.09+(fxActive.lowcut?.6:0)+(playing?0:.02),bleed=bdOn?.3:.12;
+ gl.disable(gl.BLEND);const V=SU.vel,D2=SU.dye,PRE=SU.pre;
+ let u=SU.use('curl',V.tx);gl.uniform1i(u.uV,V.r.bind(0));SU.blit(SU.crl);
+ u=SU.use('vort',V.tx);gl.uniform1i(u.uV,V.r.bind(0));gl.uniform1i(u.uC,SU.crl.bind(1));gl.uniform1f(u.curl,curl);gl.uniform1f(u.dt,dt);SU.blit(V.w);V.swap();
+ u=SU.use('div',V.tx);gl.uniform1i(u.uV,V.r.bind(0));SU.blit(SU.div);
+ u=SU.use('scale',PRE.tx);gl.uniform1i(u.uT,PRE.r.bind(0));gl.uniform1f(u.k,.8);SU.blit(PRE.w);PRE.swap();
+ u=SU.use('pres',PRE.tx);gl.uniform1i(u.uD,SU.div.bind(0));for(let i=0;i<16;i++){gl.uniform1i(u.uP,PRE.r.bind(1));SU.blit(PRE.w);PRE.swap()}
+ u=SU.use('grad',V.tx);gl.uniform1i(u.uP,PRE.r.bind(0));gl.uniform1i(u.uV,V.r.bind(1));SU.blit(V.w);V.swap();
+ u=SU.use('advect',V.tx);gl.uniform2fv(u.vt,V.tx);gl.uniform1i(u.uV,V.r.bind(0));gl.uniform1i(u.uS,V.r.bind(0));gl.uniform1f(u.dt,dt);gl.uniform1f(u.diss,vDiss);SU.blit(V.w);V.swap();
+ u=SU.use('advect',D2.tx);gl.uniform2fv(u.vt,V.tx);gl.uniform1i(u.uV,V.r.bind(0));gl.uniform1i(u.uS,D2.r.bind(1));gl.uniform1f(u.dt,dt);gl.uniform1f(u.diss,dDiss);SU.blit(D2.w);D2.swap();
+ u=SU.use('bleed',D2.tx);gl.uniform1i(u.uT,D2.r.bind(0));gl.uniform1f(u.amt,bleed);SU.blit(D2.w);D2.swap();
+ u=SU.use('show',D2.tx);gl.uniform1i(u.uD,D2.r.bind(0));gl.uniform2f(u.res,SU.W,SU.H);gl.uniform3f(u.paper,.93,.9,.84);SU.blit(null);
+ return true;
 }
 /* Agents: little luminous beings from the Artificial World */
 let AG=[];
